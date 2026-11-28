@@ -1,5 +1,6 @@
 #include "switches.h"
 #include "util.h"
+#include "physics.h"
 
 // Door lock mechanics, lifts, and cabinet verification without structures
 
@@ -33,4 +34,30 @@ bool canUseLift2(int fromFloor, int toFloor, bool lift2Operational, int emergenc
         }
         return false;
     }
+}
+
+
+
+bool unlockFloor3Door(const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount) {
+    for (int i = 0; i < inventoryCount; ++i) {
+        if (inventory[i] == ENT_MASTER_KEY) {
+            return true; // found master key
+        }
+    }
+    return false; 
+}
+
+
+
+bool installFuseControlPanel(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
+                             bool objectives[NUM_OBJECTIVES], int& score) {
+    if (objectives[OBJ_FUSE_INSTALLED] || !hasItem(inventory, inventoryCount, ENT_FUSE)) {
+        return false; // fuse missing or already installed
+    }
+
+    removeItem(inventory, inventoryCount, ENT_FUSE);
+    objectives[OBJ_FUSE_INSTALLED] = true;
+    objectives[OBJ_LIFT2_ACTIVE] = true;
+    score += SCORE_INSTALL_FUSE;
+    return true;
 }
