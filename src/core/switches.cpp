@@ -34,3 +34,14 @@ bool canUseLift2(int fromFloor, int toFloor, bool lift2Operational, int emergenc
         return false;
     }
 }
+
+
+
+bool unlockFloor3Door(const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount) {
+    for (int i = 0; i < inventoryCount; ++i) {
+        if (inventory[i] == ENT_MASTER_KEY) {
+            return true; // found master key
+        }
+    }
+    return false; 
+}
