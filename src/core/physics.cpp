@@ -48,7 +48,7 @@ bool isDirectlyConnected(int fromF, int fromR, int toF, int toR,
         return true;
     }
 
-    
+    bool lift2Origin = (fromF == 1 && fromR == 3) ||
                        (fromF == 3 && fromR == 3) ||
                        (fromF == 4 && fromR == 3);
     bool lift2Dest = (toF == 1 && toR == 3) ||
