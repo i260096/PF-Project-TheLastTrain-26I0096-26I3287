@@ -16,3 +16,34 @@ This project strictly follows primitive procedural programming concepts:
 g++ -std=c++17 -Wall -Wextra -Iinclude src/core/*.cpp -o last_train
 ./last_train
 ```
+
+## Replay the determinism check on Windows (PowerShell)
+From the repository root, build the game first:
+
+```powershell
+g++ -std=c++17 -Wall -Wextra -Iinclude src/core/*.cpp -o last_train.exe
+```
+
+Run this block in the same terminal. It creates two fresh folders under Windows Temp, copies the same starting data into each, and uses the same commands. Existing saves in the project folder are preserved.
+
+```powershell
+$project = (Get-Location).Path
+$replay = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+foreach ($n in 1,2) {
+    $run = New-Item -ItemType Directory -Path (Join-Path $replay "run$n") -Force
+    Copy-Item -LiteralPath (Join-Path $project 'data') -Destination $run.FullName -Recurse
+    New-Item -ItemType Directory -Path (Join-Path $run.FullName 'out') | Out-Null
+    Push-Location $run.FullName
+    try {
+        Get-Content data/determinism-commands.txt | & (Join-Path $project 'last_train.exe') | Set-Content console.txt
+        if ($LASTEXITCODE -ne 0) { throw 'Replay failed' }
+    } finally { Pop-Location }
+}
+foreach ($file in 'console.txt','out/savegame.txt','out/game_summary.txt') {
+    $first = (Get-FileHash (Join-Path $replay "run1/$file")).Hash
+    $second = (Get-FileHash (Join-Path $replay "run2/$file")).Hash
+    "$file matched: $($first -eq $second)"
+}
+```
+
+All three comparisons should print True. The recorded replay ends in defeat with score 10, Energy 49 and Time 0.
