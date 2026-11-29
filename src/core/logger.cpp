@@ -48,3 +48,54 @@ void writeGameSummaryReport(const char* filename,
                                 outFile.close();
 
                             }
+
+
+
+
+bool saveGameStateToFile(const char* filename,
+                         int playerFloor, int playerRoom,
+                         int energy, int time, int score,
+                         const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
+                         const bool objectives[NUM_OBJECTIVES], int emergencyTripsLeft,
+                         const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                         const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]){
+
+                        std::ofstream file(filename);
+
+                        if (!file.is_open())
+                            return false;
+
+                        // saving player stats
+                        file<<playerFloor<< " " <<playerRoom<<std::endl;
+                        file<<energy<<" "<<time<<" "<<score<<std::endl;
+                        file<<emergencyTripsLeft<<std::endl;
+
+                        // inventory save
+                        file<<inventoryCount<<std::endl;
+
+                        for (int i = 0; i < inventoryCount; i++)
+                            file<<inventory[i]<<" ";
+
+                        file<<std::endl;
+
+                        // save objecttives
+                        for (int i=0; i<NUM_OBJECTIVES; i++)
+                            file<<objectives[i]<<" ";
+
+                        file<<std::endl;
+
+                        // save entities in every room
+                        for (int i=0; i<NUM_FLOORS; i++) {
+                            for (int j=0; j<ROOMS_PER_FLOOR; j++) {
+                                file<<entityCounts[i][j]<<" ";
+
+                                for (int k=0; k<entityCounts[i][j]; k++)
+                                    file<<roomEntities[i][j][k]<<" ";
+
+                                file<<std::endl;
+                            }
+                        }
+                        file.close();
+                        return true;
+                    }
+                         
