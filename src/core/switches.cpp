@@ -34,6 +34,7 @@ bool canUseLift2(int fromFloor, int toFloor, bool lift2Operational, int emergenc
         }
         return false;
     }
+    return false;
 }
 
 
