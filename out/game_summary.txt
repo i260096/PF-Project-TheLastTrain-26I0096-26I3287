@@ -1,21 +1,21 @@
             GAME SUMMARY 
 Result: DEFEAT
-Final Score: 60
-Remaining Energy: 26
+Final Score: 320
+Remaining Energy: 0
 Remaining Time: 0
 [X] Master Key Collected
 [X] Clue Digit 4 Found
-[ ] Clue Digit 2 Found
-[ ] Clue Digit 7 Found
-[ ] Cabinet Unlocked
-[ ] Train Key Collected
+[X] Clue Digit 2 Found
+[X] Clue Digit 7 Found
+[X] Cabinet Unlocked
+[X] Train Key Collected
 [X] Fuse Collected
 [X] Fuse Installed
 [X] Lift Pass Collected
 [X] Lift 2 Activated
-[ ] Passenger Rescued
+[X] Passenger Rescued
 [ ] Cat Carrier Collected
 [ ] Cat Secured
-[ ] Train Prepared
+[X] Train Prepared
 [ ] Mission Won
 [X] Mission Failed
