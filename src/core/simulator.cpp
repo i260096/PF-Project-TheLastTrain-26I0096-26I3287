@@ -144,3 +144,40 @@ bool handleUseCommand(char itemSymbol, int currentFloor, int currentRoom,
 
     return false;
 }
+
+bool handleUnlockCabinetCommand(const char* code, int currentFloor, int currentRoom,
+                                bool objectives[NUM_OBJECTIVES], int& score,
+                                char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                                int& entityCount) {
+    if (code == nullptr || objectives == nullptr || roomEntities == nullptr) {
+        return false;
+    }
+    if (currentFloor < 0 || currentFloor >= NUM_FLOORS || currentRoom < 0 || currentRoom >= ROOMS_PER_FLOOR) {
+        return false;
+    }
+
+    if (currentFloor != 4 || currentRoom != 0) {
+        return false;
+    }
+
+    if (objectives[OBJ_CABINET_UNLOCKED]) {
+        return false;
+    }
+
+    if (!verifyCabinetCode(code, objectives)) {
+        return false;
+    }
+
+    objectives[OBJ_CABINET_UNLOCKED] = true;
+    applyScoreDelta(score, SCORE_CABINET_UNLOCK);
+
+    if (entityCount < 0) {
+        entityCount = 0;
+    }
+    if (entityCount < MAX_ENTITIES_PER_ROOM) {
+        roomEntities[currentFloor][currentRoom][entityCount] = ENT_CABINET_TRAIN_KEY;
+        ++entityCount;
+    }
+
+    return true;
+}
