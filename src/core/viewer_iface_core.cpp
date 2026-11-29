@@ -19,7 +19,7 @@ void renderDashboard(int playerFloor, int playerRoom, int energy, int time, int 
                         cout<<"Inventory: "<<endl;
 
                         if (inventoryCount==0) {
-                            cout<<"None";
+                            cout<<"None"<<endl;
                         }
                         else {
                             for (int i=0; i<inventoryCount; ++i) {
@@ -81,10 +81,10 @@ void renderAsciiBuilding(int playerFloor, int playerRoom){
         cout<<"F["<<floor<<"]: ";
         for (int room=1; room<=4; room++){
             if (floor==playerFloor && room==playerRoom)
-                cout<<"[P]"<<endl;
+                cout<<"[P]";          // no endl here
             else
                 cout<<"[R"<<room<<"]";
-            }
         }
-        cout<<endl;
+        cout<<endl;// one endl per floor, after the room loop
+    }
 }
