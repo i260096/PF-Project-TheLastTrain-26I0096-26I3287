@@ -3,6 +3,8 @@
 #include <fstream>
 #include <cstring>
 #include <cstdlib>
+#include <iostream>
+using namespace std;
 
 // Modular implementation using primitive arrays for map parsing and verification
 
@@ -54,7 +56,7 @@ bool loadBuildingMap(const char* filename,
                      int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]){
                         std::ifstream
                         inputFile(filename);
-
+                        
                         if (!inputFile){
                             return false;//file not opened
                         }
@@ -76,6 +78,7 @@ bool loadBuildingMap(const char* filename,
                         char line[MAX_LINE_LEN];
                         
                         while (inputFile.getline(line, MAX_LINE_LEN)) {
+                            std::cout << "DEBUG line=[" << line << "]" << std::endl;
                             trimWhitespace(line);
                             if (line[0]=='#' || line[0]=='\0') {
                                 continue; //skip comments and empty lines
@@ -83,7 +86,7 @@ bool loadBuildingMap(const char* filename,
                             
                             //Map parsing logic
                             
-                            char* token = std::strtok(line, "\t");
+                            char* token = std::strtok(line, " \t");
                             if (token == nullptr) {
                                 continue; // blank line with only whitespace
                             }
