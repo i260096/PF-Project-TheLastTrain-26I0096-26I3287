@@ -73,3 +73,74 @@ void runSimulation(int& playerFloor, int& playerRoom,
                     }
 
                    }
+
+bool handleUseCommand(char itemSymbol, int currentFloor, int currentRoom,
+                      int& energy, int& time, int& score,
+                      char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
+                      bool objectives[NUM_OBJECTIVES]) {
+    if (currentFloor < 0 || currentFloor >= NUM_FLOORS ||
+        currentRoom < 0 || currentRoom >= ROOMS_PER_FLOOR ||
+        objectives == nullptr || inventory == nullptr) {
+        return false;
+    }
+
+    if (!hasItem(inventory, inventoryCount, itemSymbol)) {
+        return false;
+    }
+
+    if (itemSymbol == ENT_FUSE) {
+        if (currentFloor == 2 && currentRoom == 3 && !objectives[OBJ_FUSE_INSTALLED]) {
+            if (!removeItem(inventory, inventoryCount, ENT_FUSE)) {
+                return false;
+            }
+            objectives[OBJ_FUSE_INSTALLED] = true;
+            objectives[OBJ_LIFT2_ACTIVE] = true;
+            applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME);
+            applyScoreDelta(score, SCORE_INSTALL_FUSE);
+            return true;
+        }
+        return false;
+    }
+
+    if (itemSymbol == ENT_MEDICAL_KIT) {
+        if (currentFloor == 3 && currentRoom == 0 && !objectives[OBJ_PASSENGER_RESCUED]) {
+            if (!removeItem(inventory, inventoryCount, ENT_MEDICAL_KIT)) {
+                return false;
+            }
+            objectives[OBJ_PASSENGER_RESCUED] = true;
+            applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME);
+            applyScoreDelta(score, SCORE_RESCUE_PASSENGER);
+            return true;
+        }
+        return false;
+    }
+
+    if (itemSymbol == ENT_CAT_CARRIER) {
+        if (currentFloor == 2 && currentRoom == 2 && !objectives[OBJ_CAT_SECURED]) {
+            if (!removeItem(inventory, inventoryCount, ENT_CAT_CARRIER)) {
+                return false;
+            }
+            objectives[OBJ_CAT_CARRIER] = true;
+            objectives[OBJ_CAT_SECURED] = true;
+            applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME);
+            applyScoreDelta(score, SCORE_SECURE_CAT);
+            return true;
+        }
+        return false;
+    }
+
+    if (itemSymbol == ENT_CABINET_TRAIN_KEY) {
+        if (currentFloor == 4 && currentRoom == 1 && !objectives[OBJ_TRAIN_PREPARED]) {
+            if (!removeItem(inventory, inventoryCount, ENT_CABINET_TRAIN_KEY)) {
+                return false;
+            }
+            objectives[OBJ_TRAIN_PREPARED] = true;
+            applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME);
+            applyScoreDelta(score, SCORE_PREPARE_TRAIN);
+            return true;
+        }
+        return false;
+    }
+
+    return false;
+}
