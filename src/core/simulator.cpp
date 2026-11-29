@@ -181,3 +181,18 @@ bool handleUnlockCabinetCommand(const char* code, int currentFloor, int currentR
 
     return true;
 }
+
+bool checkEndConditions(int energy, int time, const bool objectives[NUM_OBJECTIVES]) {
+    if (energy <= 0 || time <= 0) {
+        return true;
+    }
+
+    if (objectives != nullptr) {
+        if (objectives[OBJ_MISSION_FAILED] || objectives[OBJ_MISSION_WON]) {
+            return true;
+        }
+
+        if (objectives[OBJ_PASSENGER_RESCUED] && objectives[OBJ_CAT_SECURED] && objectives[OBJ_TRAIN_PREPARED]) {
+            return true;
+        }
+    }
