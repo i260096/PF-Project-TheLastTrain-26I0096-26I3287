@@ -63,7 +63,8 @@ bool loadBuildingMap(const char* filename,
                         
                         for (int floor=0; floor<NUM_FLOORS; ++floor) {
                             for (int connection=0; connection<ROOMS_PER_FLOOR-1; ++connection) {
-                                horizontalConn[floor][connection]=CONN_NONE;                            }
+                                horizontalConn[floor][connection]=CONN_NONE;
+                            }
                         }
                         
                         for (int floor=0; floor<NUM_FLOORS; ++floor) {
