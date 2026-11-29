@@ -81,9 +81,12 @@ void runSimulation(int& playerFloor, int& playerRoom,
                             char itemSymbol;
                             std::cout<<"Enter item symbol: ";
                             if (!(cin>>itemSymbol)) break;
-                            handleCollectCommand(itemSymbol, playerFloor, playerRoom, energy, time, score,
+                            if (handleCollectCommand(itemSymbol, playerFloor, playerRoom, energy, time, score,
                                                 roomEntities, entityCounts[playerFloor-1][playerRoom-1],
-                                                inventory, inventoryCount, objectives);
+                                                inventory, inventoryCount, objectives)){
+                                                    if (itemSymbol==ENT_EMERGENCY_CARD)
+                                                        emergencyTripsLeft=3;
+                                                }
                         }
                         else if (command=='u' || command=='U') {
                             char itemSymbol;
@@ -204,6 +207,10 @@ bool handleMoveCommand(int targetFloor, int targetRoom,
                                             COST_MOVE_ORDINARY_TIME);
                         }
 
+                        if (connType == '2' && !lift2Operational) {
+                            --emergencyTripsLeft;
+                        }
+                        
                         // Update player location only after successful validation
                         currentFloor = newFloor;
                         currentRoom = newRoom;
@@ -229,9 +236,6 @@ bool handleInspectCommand(int currentFloor, int currentRoom,
                             int f=currentFloor - 1;
                             int r=currentRoom - 1;
 
-                            (void)objectives;
-                            (void)score;
-
                             std::cout<<"\nInspecting Floor " <<currentFloor<<", Room "<<currentRoom<<endl;
 
                             if (entityCount==0) {
@@ -241,6 +245,20 @@ bool handleInspectCommand(int currentFloor, int currentRoom,
                                 for (int i=0; i<entityCount; i++) {
 
                                     char entity=roomEntities[f][r][i];
+
+                                    int clueObjective = -1;
+
+                                    if (entity == ENT_CLUE_4)
+                                        clueObjective = OBJ_CLUE_4;
+                                    else if (entity == ENT_CLUE_2)
+                                        clueObjective = OBJ_CLUE_2;
+                                    else if (entity == ENT_CLUE_7)
+                                        clueObjective = OBJ_CLUE_7;
+
+                                    if (clueObjective != -1 && !objectives[clueObjective]) {
+                                        objectives[clueObjective] = true;
+                                        applyScoreDelta(score, SCORE_CLUE_FOUND);
+                                    }
 
                                     if (entity!=ENT_NONE) {
                                         std::cout<<getEntityName(entity)<<" ("<<entity<<")"<<endl;
@@ -267,7 +285,6 @@ bool handleCollectCommand(char itemSymbol, int currentFloor, int currentRoom,
 
                             int f=currentFloor - 1;
                             int r=currentRoom - 1;
-
                             int foundIndex=-1;
 
                             // Find the requested item in the room
@@ -291,6 +308,13 @@ bool handleCollectCommand(char itemSymbol, int currentFloor, int currentRoom,
 
                             if (itemSymbol == '^' && !objectives[OBJ_CABINET_UNLOCKED]) {
                                 cout << "UNLOCK CABINET FIRST" << endl;
+                                return false;
+                            }
+
+                            if (itemSymbol == ENT_CLUE_4 ||
+                                itemSymbol == ENT_CLUE_2 ||
+                                itemSymbol == ENT_CLUE_7) {
+                                cout << "Inspect the clue instead." << endl;
                                 return false;
                             }
 
@@ -337,18 +361,6 @@ bool handleCollectCommand(char itemSymbol, int currentFloor, int currentRoom,
                             if (itemSymbol == '<') {
                                 objectives[OBJ_MASTER_KEY] = true;
                                 applyScoreDelta(score, SCORE_KEY_COLLECT);
-                            }
-                            else if (itemSymbol == '4') {
-                                objectives[OBJ_CLUE_4] = true;
-                                applyScoreDelta(score, SCORE_CLUE_FOUND);
-                            }
-                            else if (itemSymbol == '2') {
-                                objectives[OBJ_CLUE_2] = true;
-                                applyScoreDelta(score, SCORE_CLUE_FOUND);
-                            }
-                            else if (itemSymbol == '7') {
-                                objectives[OBJ_CLUE_7] = true;
-                                applyScoreDelta(score, SCORE_CLUE_FOUND);
                             }
                             else if (itemSymbol == '*') {
                                 objectives[OBJ_FUSE_COLLECTED] = true;
